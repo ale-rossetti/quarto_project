@@ -106,7 +106,8 @@ ggarrange(
   labels = c("a)", "b)")
 )
 
-
+ggplot(uf,aes(insects, environmental_noise)) +
+  geom_point(aes(size = fledlings), color = "blue")
 ```
 
 The graph a) seems to show that the number of fledglings ingreases per nest, with more Insect abundance. Where as, ambient noise might have a negative effect on the feldglings, but there is one point that strongly influences the graph.
@@ -139,6 +140,7 @@ The model 1 shows the lowest AIC compared to the others, indicating that feeding
 ```{r}
 #| label: diagnostics-overdispersion
 #| code-fold: false
+#| echo: false
 # check overdispersion
   check_overdispersion(m3)
 ```
@@ -165,11 +167,11 @@ The model looks quite good to analyze further, as it does not have great outline
 #| label: interpret-objects
 #| echo: false
 
-## Coefficients, SE, z and p -----
+## Coefficients, SE, z and p 
 coef.table <- round(summary(m3)$coefficients, 3)
 
-## Approximate R2 -----
-# Das McFadden R2 für GLMs
+## Approximate R2 
+
 r.2 <- round(attributes(r.squaredLR(m3))$adj.r.squared, 3) 
 
 # Make a graph for fledglings against insects:
@@ -198,6 +200,7 @@ ggplot(pred_noise, aes(x, predicted)) +
        y = "predicte number Fledglings") +
   theme_minimal()
 
+
 ```
 
 # Findings
@@ -210,4 +213,8 @@ The model has shown that there is a significant positive effect from insect avai
 
 Environmental noise:
 
-The model shows that there seems to be no statistically significant influence on the number of fledglings per nest, by environmental noise (z = -0.291, p=0.77).
+The model shows that there seems to be no statistically significant influence on the number of fledglings per nest, by environmental noise (z = -0.291, p=0.77). It can be seen visually in graph "Effect of environmental noise" that the regression line is almost flat.
+
+Interpretation:
+
+The fledglings seem to be adapted to environmental noise and as long as there are enough insects to be fed.
