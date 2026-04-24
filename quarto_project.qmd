@@ -6,7 +6,7 @@ toc: true
 abstract-title: "Research question:"
 abstract: "How do environmental stressors and resource availability influence reproductive success?"
 format:
-  html:
+  pdf:
     embed-resources: true
     number-sections: true
     code-fold: show
@@ -14,7 +14,6 @@ editor: visual
 editor_options:
   chunk_output_type: console
 execute: 
-  chunk_output_type: console
   warning: false
   error: false
   message: false
@@ -40,8 +39,10 @@ library(dplyr)
 library(ggeffects)
 library(MuMIn)
 
+
 uf<- read.csv2("../../Desktop/quarto_project/projectFolder/data/processed/urbanfledlings.csv")
 uf <- na.omit(uf)
+
 ```
 
 One Fledgling nest was removed from the data set, as there was a insect range from 15 to 17 given. As one specific number is needed, this data can not be interpreted and will be left out.
@@ -128,7 +129,11 @@ m3 <- glm(fledlings ~ insects + environmental_noise, family = "poisson", uf)
 m4 <- glm(fledlings ~ insects * environmental_noise, family = "poisson", uf)
 
 # compare the models
-kable(compare_performance(m1,m2,m3,m4, digits = 3))
+
+compare_performance(m1, m2, m3, m4) %>%
+  as.data.frame() %>%
+  mutate(across(where(is.numeric), ~ round(., 2))) %>%
+  kable()
 ```
 
 Chosen model:
@@ -159,7 +164,7 @@ There seems to be no over dispersion, so the model can now be validated.
   
 ```
 
-The model looks quite good to analyze further, as it does not have great outlines and follows the curves.
+The model looks quite good in Figure 4 to analyze further, as it does not have great outlines and follows the curves.
 
 # Interpret model
 
@@ -174,31 +179,29 @@ coef.table <- round(summary(m3)$coefficients, 3)
 
 r.2 <- round(attributes(r.squaredLR(m3))$adj.r.squared, 3) 
 
-# Make a graph for fledglings against insects:
+pred_noise <- predict_response(m3, "environmental_noise")
 
 pred_insects <- predict_response(m3, "insects")
 
-ggplot(pred_insects, aes(x, predicted)) +
+# Make a graph for fledglings against insects.Make a graph for fledglins against the environmental noise:
+
+ggarrange(
+  ggplot(pred_insects, aes(x, predicted)) +
   geom_point(data = uf, aes(insects, fledlings), alpha = 0.4, color = "darkgreen") +
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "darkgreen", alpha = 0.2) +
   geom_line(color = "darkgreen", linewidth = 1) +
   labs(title = "Effect of Insect Amount",
        x = "Insect amount (g/m²)",
        y = "predicte number Fledglings") +
-  theme_minimal()
-
-# Make a graph for fledglins against the environmental noise:
-
-pred_noise <- predict_response(m3, "environmental_noise")
-
-ggplot(pred_noise, aes(x, predicted)) +
-  geom_point(data = uf, aes(environmental_noise, fledlings), alpha = 0.4, color = "darkred") +
-  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "darkred", alpha = 0.2) +
-  geom_line(color = "darkred", linewidth = 1) +
-  labs(title = "Effect of environmental noise",
-       x = "environemntal noise (dB)",
-       y = "predicte number Fledglings") +
-  theme_minimal()
+  theme_minimal() +
+  ggplot(pred_noise, aes(x, predicted)) +
+    geom_point(data = uf, aes(environmental_noise, fledlings), alpha = 0.4, color = "darkred") +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "darkred", alpha = 0.2) +
+    geom_line(color = "darkred", linewidth = 1) +
+    labs(title = "Effect of environmental noise",
+         x = "environemntal noise (dB)",
+         y = "predicte number Fledglings") +
+    theme_minimal())
 
 
 ```
