@@ -1,7 +1,5 @@
 ---
-
-title: "qUrban Sparrow Reproductive Success
-"
+title: "Urban Sparrow Reproductive Success"
 author: "Alessandra Rossetti"
 date: today
 toc: true
@@ -16,7 +14,9 @@ editor: visual
 editor_options:
   chunk_output_type: console
 execute: 
+  chunk_output_type: console
   warning: false
+  error: false
   message: false
 ---
 
@@ -35,14 +35,69 @@ library(DHARMa)
 library(car)
 library(ggeffects)
 library(ggplot2)
+library(knitr) 
+
 uf<- read.csv2("../../Desktop/quarto_project/projectFolder/data/processed/urbanfledlings.csv")
+```
+
+# Explore the Data
+
+## Numerically
+
+```{r}
+#| label: tbl-explore-data
+#| tbl-cap: "Descriptive statistics for the variables of interest."
 str(uf)
 summary(uf)
 View(uf)
+
+sum_stats<- stat.desc(uf[, c("fledlings", "insects", "environmental_noise")], norm= T) 
+
+ kable(sum_stats, digits= 1) # Kable can be used to fomrat the stat.desc into a table.
 ```
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+## Graphically
 
 ```{r}
-1 + 1
+#| label: Histogram
+#| fig-cap: "Histogram of fledlings per nest."
+ggplot(uf, aes(x= fledlings)) +
+  geom_histogram()
 ```
+
+```{r}
+#| label: "relation"
+#| fig-cap: "Number of fledlings in relation to insect abundance and environmental noise."
+#| fig-width: !expr 16/2.54
+#| fig-height: !expr 9/2.54
+
+ggarrange(
+  ggplot(uf, aes(insects, fledlings)) +
+    geom_point(alpha = .4, col = "blue") +
+    geom_smooth(method = "glm",
+                method.args = list(family = "poisson"),
+                col = "black") +
+    labs(
+      x = "Insect abundance (g/m²)",
+      y = "Number of fledglings"
+    ),
+
+  ggplot(uf, aes(environmental_noise, fledlings)) +
+    geom_point(alpha = .4, col = "blue") +
+    geom_smooth(method = "glm",
+                method.args = list(family = "poisson"),
+                col = "black") +
+    labs(
+      x = "Ambient noise (dB)",
+      y = "Number of fledglings"
+    ),
+
+  nrow = 1, ncol = 2,
+  common.legend = TRUE,
+  labels = c("a)", "b)")
+)
+
+
+```
+
+The graph a) seems to show that the number of fledglings ingreases per nest, with more Insect abundance. Where as, ambient noise might have a negative effect on the feldglings, but there is one point that strongly influences the graph.
