@@ -37,12 +37,11 @@ library(ggeffects)
 library(ggplot2)
 library(knitr) 
 library(dplyr)
-library(tidyverse)
+library(ggeffects)
+library(MuMIn)
 
 uf<- read.csv2("../../Desktop/quarto_project/projectFolder/data/processed/urbanfledlings.csv")
-
-uf <- uf %>%
-  drop_na(insect, environmental_noise, fledlings)
+uf <- na.omit(uf)
 ```
 
 One Fledgling nest was removed from the data set, as there was a insect range from 15 to 17 given. As one specific number is needed, this data can not be interpreted and will be left out.
@@ -121,6 +120,7 @@ The graph a) seems to show that the number of fledglings ingreases per nest, wit
 #| tbl-cap: "Model comparison"
 
 # Fitt binomial glms:
+m0 <- glm(fledlings ~ 1, family = "poisson", uf)
 m1 <- glm(fledlings ~ insects, family = "poisson", uf)
 m2 <- glm(fledlings ~ environmental_noise, family = "poisson", uf)
 m3 <- glm(fledlings ~ insects + environmental_noise, family = "poisson", uf)
@@ -158,3 +158,56 @@ There seems to be no over dispersion, so the model can now be validated.
 ```
 
 The model looks quite good to analyze further, as it does not have great outlines and follows the curves.
+
+# Interpret model
+
+```{r}
+#| label: interpret-objects
+#| echo: false
+
+## Coefficients, SE, z and p -----
+coef.table <- round(summary(m3)$coefficients, 3)
+
+## Approximate R2 -----
+# Das McFadden R2 für GLMs
+r.2 <- round(attributes(r.squaredLR(m3))$adj.r.squared, 3) 
+
+# Make a graph for fledglings against insects:
+
+pred_insects <- predict_response(m3, "insects")
+
+ggplot(pred_insects, aes(x, predicted)) +
+  geom_point(data = uf, aes(insects, fledlings), alpha = 0.4, color = "darkgreen") +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "darkgreen", alpha = 0.2) +
+  geom_line(color = "darkgreen", linewidth = 1) +
+  labs(title = "Effect of Insect Amount",
+       x = "Insect amount (g/m²)",
+       y = "predicte number Fledglings") +
+  theme_minimal()
+
+# Make a graph for fledglins against the environmental noise:
+
+pred_noise <- predict_response(m3, "environmental_noise")
+
+ggplot(pred_noise, aes(x, predicted)) +
+  geom_point(data = uf, aes(environmental_noise, fledlings), alpha = 0.4, color = "darkred") +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "darkred", alpha = 0.2) +
+  geom_line(color = "darkred", linewidth = 1) +
+  labs(title = "Effect of environmental noise",
+       x = "environemntal noise (dB)",
+       y = "predicte number Fledglings") +
+  theme_minimal()
+
+```
+
+# Findings
+
+To investigate the research question a poisson regression was performed. The selected model explains 37.2% of the variability (R\^2 = 0.372) in the number of fledglings.
+
+Insect abundance:
+
+The model has shown that there is a significant positive effect from insect availability to number of fledglings in one nest ( z = 2.195, p = 0.028). This shows That for every gram of insect per square meter, the number of fledglings that can be found in a nest increases.
+
+Environmental noise:
+
+The model shows that there seems to be no statistically significant influence on the number of fledglings per nest, by environmental noise (z = -0.291, p=0.77).
