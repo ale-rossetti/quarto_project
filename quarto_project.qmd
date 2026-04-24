@@ -47,6 +47,7 @@ uf<- read.csv2("../../Desktop/quarto_project/projectFolder/data/processed/urbanf
 ```{r}
 #| label: tbl-explore-data
 #| tbl-cap: "Descriptive statistics for the variables of interest."
+#| echo: false
 str(uf)
 summary(uf)
 View(uf)
@@ -61,6 +62,7 @@ sum_stats<- stat.desc(uf[, c("fledlings", "insects", "environmental_noise")], no
 ```{r}
 #| label: Histogram
 #| fig-cap: "Histogram of fledlings per nest."
+#| echo: false
 ggplot(uf, aes(x= fledlings)) +
   geom_histogram()
 ```
@@ -70,6 +72,7 @@ ggplot(uf, aes(x= fledlings)) +
 #| fig-cap: "Number of fledlings in relation to insect abundance and environmental noise."
 #| fig-width: !expr 16/2.54
 #| fig-height: !expr 9/2.54
+#| echo: false
 
 ggarrange(
   ggplot(uf, aes(insects, fledlings)) +
@@ -123,3 +126,28 @@ kable(compare_performance(m1,m2,m3,m4, digits = 3))
 Chosen model:
 
 The model 1 shows the lowest AIC compared to the others, indicating that feeding success has the most impact on the fledglings survival. However, the model 3 will be further analyzed, to assess if environmental noise has an effect on the number of fledglings.
+
+## Validation of the model 3
+
+```{r}
+#| label: diagnostics-overdispersion
+#| code-fold: false
+# check overdispersion
+  check_overdispersion(m3)
+```
+
+There seems to be no over dispersion, so the model can now be validated.
+
+```{r}
+#| label: fig-diagnostic-plots
+#| fig-cap: "Model diagnostics"
+#| fig-width: !expr 25/2.54 
+#| fig-height: !expr 30/2.54 
+#| echo: false
+
+# Validate model
+  check_model(m3)
+  
+```
+
+The model looks quite good to analyze further, as it does not have great outlines and follows the curves.
