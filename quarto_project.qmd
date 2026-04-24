@@ -101,3 +101,25 @@ ggarrange(
 ```
 
 The graph a) seems to show that the number of fledglings ingreases per nest, with more Insect abundance. Where as, ambient noise might have a negative effect on the feldglings, but there is one point that strongly influences the graph.
+
+# Fit models
+
+## Formulate and compare different possible models
+
+```{r}
+#| label: tbl-fit-models
+#| tbl-cap: "Model comparison"
+
+# Fitt binomial glms:
+m1 <- glm(fledlings ~ insects, family = "poisson", uf)
+m2 <- glm(fledlings ~ environmental_noise, family = "poisson", uf)
+m3 <- glm(fledlings ~ insects + environmental_noise, family = "poisson", uf)
+m4 <- glm(fledlings ~ insects * environmental_noise, family = "poisson", uf)
+
+# compare the models
+kable(compare_performance(m1,m2,m3,m4, digits = 3))
+```
+
+Chosen model:
+
+The model 1 shows the lowest AIC compared to the others, indicating that feeding success has the most impact on the fledglings survival. However, the model 3 will be further analyzed, to assess if environmental noise has an effect on the number of fledglings.
