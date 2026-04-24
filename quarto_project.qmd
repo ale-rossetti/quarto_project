@@ -1,8 +1,45 @@
 ---
-title: "quarto_project"
+
+title: "qUrban Sparrow Reproductive Success
+"
+author: "Alessandra Rossetti"
+date: today
+toc: true
+abstract-title: "Research question:"
+abstract: "How do environmental stressors and resource availability influence reproductive success?"
+format:
+  html:
+    embed-resources: true
+    number-sections: true
+    code-fold: show
+editor: visual
+editor_options:
+  chunk_output_type: console
+execute: 
+  warning: false
+  message: false
 ---
 
-## Quarto
+## Prepare session
+
+Load the required libraries, import, screen and correct the data.
+
+```{r}
+#| label: prepare-session
+#| echo: false
+library(pastecs)
+library(ggpubr); theme_set(theme_bw())
+library(GGally)
+library(performance)
+library(DHARMa)
+library(car)
+library(ggeffects)
+library(ggplot2)
+uf<- read.csv2("../../Desktop/quarto_project/projectFolder/data/processed/urbanfledlings.csv")
+str(uf)
+summary(uf)
+View(uf)
+```
 
 Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
 
