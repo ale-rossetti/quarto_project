@@ -1,0 +1,21 @@
+#bash script to automate the setup of a new RStudio-project 24.042026 Alessandra
+
+
+#!bin/bash
+
+# Ask me for the name of the project
+read -p "Enter project name: " project_name
+
+# Create the main project folder
+mkdir -p "$project_name"
+
+# Move in to the project folder
+cd "$project_name" || exit
+
+# Create folder structure
+mkdir -p data/{processed,raw}
+mkdir -p output
+mkdir -p scripts/{bash,qm}
+
+
+echo "RStudio project '$project_name' has been created."

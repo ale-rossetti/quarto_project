@@ -1,0 +1,7 @@
+Variable;brief_description;data_type;possible_values
+record_id;Number of data points;numberic;1-40
+fledglings;Number of Fledglings;numberic;3-7
+insects;Insect Abundance in g/m2;numberic;1-16, NA
+environmental_noise;Environmental noise in dB;factor;45-88
+insects_flag;Abundance of Insects was given as range.;factor;different Insec abundances 15-17
+color_flag;Value was marked with a color.;factor;yellow
