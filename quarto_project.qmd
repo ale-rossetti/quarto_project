@@ -36,9 +36,16 @@ library(car)
 library(ggeffects)
 library(ggplot2)
 library(knitr) 
+library(dplyr)
+library(tidyverse)
 
 uf<- read.csv2("../../Desktop/quarto_project/projectFolder/data/processed/urbanfledlings.csv")
+
+uf <- uf %>%
+  drop_na(insect, environmental_noise, fledlings)
 ```
+
+One Fledgling nest was removed from the data set, as there was a insect range from 15 to 17 given. As one specific number is needed, this data can not be interpreted and will be left out.
 
 # Explore the Data
 
